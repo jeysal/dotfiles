@@ -179,6 +179,7 @@ input 1133:16461:Logitech_K400_Plus {
 
 # --- output ---
 
+output 'Unknown Unknown Unknown' disable
 output 'Ancor Communications Inc VX248 E8LMQS165027' disable
 output 'Samsung Electric Company C27F398 HTQJ501243' disable
 output 'Samsung Electric Company SMBX2331 0x42324335' disable
