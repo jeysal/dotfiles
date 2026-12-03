@@ -1,0 +1,12 @@
+[Unit]
+Description=Apply known-good EDID to DELL monitor with failed EDID read
+ConditionPathExists=/sys/kernel/debug/dri
+# fix it before sway starts, so that it sees the right outputs right away
+Before=greetd.service
+
+[Service]
+Type=oneshot
+ExecStart=/etc/dell-edid/fix.sh
+
+[Install]
+WantedBy=multi-user.target

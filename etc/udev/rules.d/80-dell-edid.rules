@@ -1,0 +1,2 @@
+# Re-check for DisplayPort monitors with a failed EDID read on every DRM hotplug (see /etc/dell-edid/fix.sh)
+ACTION=="change", SUBSYSTEM=="drm", ENV{HOTPLUG}=="1", RUN+="/usr/bin/systemctl --no-block start dell-edid-fix.service"
