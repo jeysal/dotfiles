@@ -36,6 +36,7 @@ output * bg `find ~/conf/assets/bg.png /usr/share/backgrounds/archlinux/{archbtw
 output eDP-1 bg `find ~/conf/assets/bg.png /usr/share/backgrounds/archlinux/{archbtw,archwave,archwaveinv,awesome,wave}.png -type f | shuf -n 1` fill
 output DP-1 bg `find ~/conf/assets/bg.png /usr/share/backgrounds/archlinux/{archbtw,archwave,archwaveinv,awesome,wave}.png -type f | shuf -n 1` fill
 output DP-2 bg `find ~/conf/assets/bg.png /usr/share/backgrounds/archlinux/{archbtw,archwave,archwaveinv,awesome,wave}.png -type f | shuf -n 1` fill
+output DP-3 bg `find ~/conf/assets/bg.png /usr/share/backgrounds/archlinux/{archbtw,archwave,archwaveinv,awesome,wave}.png -type f | shuf -n 1` fill
 output HDMI-1 bg `find ~/conf/assets/bg.png /usr/share/backgrounds/archlinux/{archbtw,archwave,archwaveinv,awesome,wave}.png -type f | shuf -n 1` fill
 output HDMI-2 bg `find ~/conf/assets/bg.png /usr/share/backgrounds/archlinux/{archbtw,archwave,archwaveinv,awesome,wave}.png -type f | shuf -n 1` fill
 output HDMI-A-1 bg `find ~/conf/assets/bg.png /usr/share/backgrounds/archlinux/{archbtw,archwave,archwaveinv,awesome,wave}.png -type f | shuf -n 1` fill
@@ -179,10 +180,8 @@ input 1133:16461:Logitech_K400_Plus {
 
 # --- output ---
 
-output 'Unknown Unknown Unknown' disable
-output 'Ancor Communications Inc VX248 E8LMQS165027' disable
-output 'Samsung Electric Company C27F398 HTQJ501243' disable
-output 'Samsung Electric Company SMBX2331 0x42324335' disable
+output 'Dell Inc. DELL U2717D J0XYN6CEAX0S' disable
+output 'Dell Inc. DELL U2717D J0XYN861B2VS' disable
 output 'LG Electronics LG TV SSCR2 0x01010101' {
   enable
   position 0 0
