@@ -220,7 +220,9 @@ bindsym $mod+shift+grave exec chromium
 
 # pulseaudio controls
 bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5% #increase sound volume
+bindsym shift+XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +1% #increase sound volume
 bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -5% #decrease sound volume
+bindsym shift+XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -1% #decrease sound volume
 bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle # mute sound
 bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle # mute mic
 # Media player controls
@@ -231,7 +233,9 @@ bindsym XF86AudioPrev exec --no-startup-id playerctl previous
 
 # Screen brightness controls
 bindsym XF86MonBrightnessUp exec --no-startup-id light -A 10
+bindsym shift+XF86MonBrightnessUp exec --no-startup-id light -A 1
 bindsym XF86MonBrightnessDown exec --no-startup-id light -U 10
+bindsym shift+XF86MonBrightnessDown exec --no-startup-id light -U 1
 bindsym XF86KbdBrightnessUp exec --no-startup-id light -A 34 -s $(light -L | grep kbd)
 bindsym XF86KbdBrightnessDown exec --no-startup-id light -U 34 -s $(light -L | grep kbd)
 
