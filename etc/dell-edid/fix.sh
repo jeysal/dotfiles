@@ -96,36 +96,54 @@ conn=$broken
 dbg=$(debugfs_dir "$conn")
 output=${dbg##*/}
 
-# already applied, avoid hotplug loops if the override doesn't help
-if has_override "$dbg/edid_override"; then
-  echo "override already present on $output but EDID still empty, not retrying"
+# each (re)probe below fires another uevent which starts this script again, so cap the attempts
+attempts_file=/run/dell-edid-fix.$output
+attempts=$(cat "$attempts_file" 2>/dev/null || echo 0)
+if [[ $attempts -ge 3 ]]; then
+  echo "giving up on $output after $attempts attempts"
   exit 0
 fi
 
-# pick the serial that the other connected monitors aren't using
-chosen=${SERIALS[0]}
-for serial in "${SERIALS[@]}"; do
-  used=
-  for other in /sys/class/drm/card*-DP-*; do
-    [[ "$other" == "$conn" ]] && continue
-    [[ -e "$other/edid" ]] && grep -aq "$serial" "$other/edid" 2>/dev/null && used=1
+if has_override "$dbg/edid_override"; then
+  # e.g. an earlier run wrote the override but the kernel never re-probed the connector
+  echo "override already present on $output but EDID still empty, re-probing"
+  [[ -n "${DRY_RUN:-}" ]] && exit 0
+else
+  # pick the serial that the other connected monitors aren't using
+  chosen=${SERIALS[0]}
+  for serial in "${SERIALS[@]}"; do
+    used=
+    for other in /sys/class/drm/card*-DP-*; do
+      [[ "$other" == "$conn" ]] && continue
+      [[ -e "$other/edid" ]] && grep -aq "$serial" "$other/edid" 2>/dev/null && used=1
+    done
+    if [[ -z "$used" ]]; then
+      chosen=$serial
+      break
+    fi
   done
-  if [[ -z "$used" ]]; then
-    chosen=$serial
-    break
-  fi
-done
 
-echo "applying EDID override for $output ($chosen)"
-[[ -n "${DRY_RUN:-}" ]] && exit 0
-cat "$DIR/U2717D-$chosen.bin" >"$dbg/edid_override"
+  echo "applying EDID override for $output ($chosen)"
+  [[ -n "${DRY_RUN:-}" ]] && exit 0
+  cat "$DIR/U2717D-$chosen.bin" >"$dbg/edid_override"
+fi
+echo $((attempts + 1)) >"$attempts_file"
 
+# The override is only picked up when the connector is probed again. Start with the least
+# intrusive way (re-detect just this connector), and only fall back to a hotplug event
+# (which makes the kernel re-probe every connector) if that wasn't enough.
+echo detect >"$conn/status"
+sleep 1
+if ! has_edid "$conn"; then
+  echo "EDID still empty after re-detecting $output, sending hotplug event"
+  echo 1 >"$dbg/trigger_hotplug"
+  sleep 1
+fi
+has_edid "$conn" && echo "$output now has an EDID" || echo "$output still has no EDID"
 
 # A compositor that already started (wlroots/sway) does not re-read the EDID of a connector
 # that stays connected, so make it see a disconnect followed by a connect.
-# If we ran early enough (before sway started), it will read the fixed EDID on its own when
-# it first probes the connector, so don't poke the hardware (a hotplug event makes the kernel
-# re-probe *all* connectors, which is unnecessary risk for the other, working monitor).
+# If we ran early enough (before sway started), it reads the fixed EDID on its own.
 if pgrep -x sway >/dev/null; then
   echo "sway is already running, replugging $output virtually"
   printf off >"$dbg/force"
