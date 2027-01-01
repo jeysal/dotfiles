@@ -13,15 +13,15 @@ if uname -a | grep >/dev/null rpi-legacy; then
 fi
 
 [[ $- == *i* ]] && echo $TERM | grep "xterm.*" >/dev/null && \
-[[ -z "$TMUX" ]] && [[ -z "$NOTMUX" ]] && \
+[[ -z "$TMUX" ]] && \
 [[ -z "$ANDROID_ROOT" ]] && [[ -z "$SSH_CONNECTION" ]] && {
-  if [ ! -z "$XDG_RUNTIME_DIR" ]; then
-    socket_name=${WAYLAND_DISPLAY:-default}
-    socket_path="$XDG_RUNTIME_DIR/tmux-$socket_name"
-    exec tmux -S "$socket_path"
-  else
-    exec tmux
+  # One tmux server per display. Set via env instead of `tmux -S` so that manual
+  # calls (e.g. `tmux a` in a NOTMUX terminal) find the same server.
+  if [[ -n "$XDG_RUNTIME_DIR" ]]; then
+    export TMUX_TMPDIR="$XDG_RUNTIME_DIR/tmux/${WAYLAND_DISPLAY:-default}"
+    mkdir -p "$TMUX_TMPDIR" # tmux falls back to /tmp if this doesn't exist
   fi
+  [[ -z "$NOTMUX" ]] && exec tmux
 }
 
 
